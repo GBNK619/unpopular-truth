@@ -1,4 +1,4 @@
-import { mkdirSync, writeFileSync } from "node:fs";
+import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -10,5 +10,13 @@ const here = dirname(fileURLToPath(import.meta.url));
 const outDir = process.env.MAKEFUN_OUTPUT_DIR ?? join(here, "out");
 
 mkdirSync(outDir, { recursive: true });
-writeFileSync(join(outDir, "entry.txt"), TRUTH, "utf8");
+const target = join(outDir, "entry.txt");
+writeFileSync(target, TRUTH, "utf8");
+
+// Read back what we just wrote and refuse to pass if it drifted by even
+// one byte, so the submitted text is exactly the line above.
+const roundTrip = readFileSync(target, "utf8");
+if (roundTrip !== TRUTH) {
+  throw new Error("entry.txt does not match the line byte for byte");
+}
 console.log(`wrote entry.txt (${TRUTH.length} chars)`);
